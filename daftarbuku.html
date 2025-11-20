@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tabel Buku</title>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial; padding: 24px; background: #f7fafc; }
+    .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 6px 18px rgba(10,10,10,0.06); max-width: 900px; margin: auto; }
+    h1 { margin: 0 0 12px 0; font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    thead th { text-align: left; padding: 10px 12px; background: #eef2ff; border-bottom: 2px solid #e2e8f0; }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; }
+    tbody tr:hover { background: #fbfbff; }
+    .right { text-align: right; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .actions { margin-top: 12px; display:flex; gap:8px; }
+    button { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; }
+    button.primary { background: #4f46e5; color: white; }
+    button.ghost { background: transparent; border: 1px solid #e6eefc; }
+    @media (max-width:640px){ thead th:nth-child(3), tbody td:nth-child(3) { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Daftar Buku</h1>
+    <div class="muted">Kolom: Judul Buku | Nomor Buku | Harga</div>
+
+    <table id="tabel-buku" aria-label="Tabel daftar buku">
+      <thead>
+        <tr>
+          <th>Judul Buku</th>
+          <th>Nomor Buku</th>
+          <th class="right">Harga (Rp)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Belajar Python untuk Pemula</td>
+          <td>BK-001</td>
+          <td class="right" data-price="125000">125.000</td>
+        </tr>
+        <tr>
+          <td>Menguasai Algoritma</td>
+          <td>BK-002</td>
+          <td class="right" data-price="175000">175.000</td>
+        </tr>
+        <tr>
+          <td>Dasar-dasar Data Science</td>
+          <td>BK-003</td>
+          <td class="right" data-price="200000">200.000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="actions">
+      <button class="primary" onclick="tambahBaris()">Tambah Baris</button>
+      <button class="ghost" onclick="downloadCSV()">Download CSV</button>
+    </div>
+  </div>
+
+  <script>
+    // Format harga ke format ribuan saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', ()=>{
+      document.querySelectorAll('[data-price]').forEach(td=>{
+        const v = Number(td.getAttribute('data-price')) || 0;
+        td.textContent = formatRupiah(v);
+      });
+    });
+
+    function formatRupiah(n){
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // Fungsi sederhana menambah baris contoh
+    function tambahBaris(){
+      const tbody = document.querySelector('#tabel-buku tbody');
+      const rowCount = tbody.rows.length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `\n        <td>Judul Baru ${rowCount}</td>\n        <td>BK-00${rowCount}</td>\n        <td class="right" data-price="0">0</td>\n      `;
+      tbody.appendChild(tr);
+    }
+
+    // Download tabel sebagai CSV sederhana
+    function downloadCSV(){
+      const rows = [];
+      const trs = document.querySelectorAll('#tabel-buku tbody tr');
+      trs.forEach(tr=>{
+        const cols = Array.from(tr.querySelectorAll('td')).map(td=>td.textContent.trim());
+        rows.push(cols.join(','));
+      });
+      const csv = ['"Judul Buku","Nomor Buku","Harga (Rp)"', ...rows].join('\n');
+      const blob = new Blob([csv], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'daftar_buku.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
